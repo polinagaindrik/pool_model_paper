@@ -85,7 +85,10 @@ def pool_model_dormant(t, x, param, x0, const):
 #        ]
 
 def temp_stress(t, sigma, delta, zeta, alpha, shift_cnd):
-    #shift_cnd = ((t, T), (t, T))
+    # shift_cnd = ((t_i, dT_i), ...): delta-function temperature shocks of size dT_i at times t_i,
+    # starting from the optimal temperature T_opt. Only the excursion away from T_opt induces stress
+    # (Eq. 2.20 with f from Eq. 2.17); the return to T_opt does not. Because the shocks are
+    # instantaneous, the growth and lag rates stay at their values at T_opt (Temp_change = 0).
     gamma = 0
     Temp_change = 0
     for tsh, Tsh in shift_cnd:
@@ -95,8 +98,6 @@ def temp_stress(t, sigma, delta, zeta, alpha, shift_cnd):
             else:
                 f = -(1-alpha)*zeta*Tsh
             gamma += sigma * f * np.exp(-delta * (t - tsh))
-        if np.abs(t - tsh) <= 0.1:
-            Temp_change = Tsh
     return gamma, Temp_change
 
 def pool_model_resource_comp(t, x, param, x0, const):
@@ -207,7 +208,8 @@ if __name__ == "__main__":
     # Generate model data
     const1 = [1e-2, 0., 2.5, .1, Nt] # (lambd, omega1, mu, omega2, N_t, )
     const2 = [1e-3, 0., 2.5, .1, Nt] # (lambd, omega1, mu, omega2, N_t, )
-    const3 = [5e-5, 0., 2.5, .1, Nt] # (lambd, omega1, mu, omega2, N_t, )
+    #const3 = [5e-5, 0., 2.5, .1, Nt] # (lambd, omega1, mu, omega2, N_t, )  # old value, did not match legend/caption (10^-4)
+    const3 = [1e-4, 0., 2.5, .1, Nt] # (lambd, omega1, mu, omega2, N_t, )
     const4 = [1e-3, .0, 2.5, .0, Nt] # (lambd, omega1, mu, omega2, N_t, )
     const_3pool_res = [const1, const2, const3, const4]
     data_3pool_res = [generate_insilico_data(pool_model_3pools_resource, [t], [], [[]], x01,
@@ -226,10 +228,12 @@ if __name__ == "__main__":
     ax.set_xlim(0., 11.0)
     #ax.set_ylim(3.0e0, 0.6e4)
     ax.legend(handlelength=1.65)
-    plt.savefig('paper/Figures-pool_model_3pools_resource.pdf', bbox_inches='tight')
+    #plt.savefig('paper/Figures-pool_model_3pools_resource.pdf', bbox_inches='tight')  # old name
+    plt.savefig('paper/Figure_2.pdf', bbox_inches='tight')
     plt.close(fig)
 
 #################################### Temperature shift ##########################################
+    t = np.linspace(0, 8, 1601)  # finer grid (0.005 h) to resolve the stress peaks (relaxation time 1/delta = 0.2 h)
     coord_text = (0.04, 0.88)
     x01 = [[1e1], [0.], [0.], [0.]]
     Gamma, delta= 1., 5.
@@ -272,34 +276,80 @@ if __name__ == "__main__":
     plt.close(fig)
     '''
 
-    fig, ax = plt.subplots(1, 1, figsize=figsize_default)
+    # Panels A and B are built together so that their axes boxes line up in the paper:
+    # A keeps its original size and layout (tight crop on the left, top and bottom) and only gets
+    # extra white space on the right, as much as the temperature axis of B needs.
+    figA, axA = plt.subplots(1, 1, figsize=figsize_default)
     for i, data in enumerate(data_Tempshift):
         for d in data:
-            ax.plot(d['times'], d['obs_mean'][0], color=color_palette_1sp_tempshift[i], label=labels[i])
-    fig, ax = set_labels(fig, ax, r'', 'Bacterial Count [CFU/mL]')
-    ax.set_yscale('log')
-    ax.set_xlim(0.0, 8)
-    ax.set_ylim(6e0, 2e4)
-    ax.legend()
-    ax.text(0.04, 0.9, r'\textbf{A}', transform = ax.transAxes)
-    plt.savefig('paper/Figures-pool_model_3pools_resource_tempshift1.pdf', bbox_inches='tight')
-    plt.close(fig)
+            axA.plot(d['times'], d['obs_mean'][0], color=color_palette_1sp_tempshift[i], label=labels[i])
+    figA, axA = set_labels(figA, axA, r'', 'Bacterial Count [CFU/mL]')
+    axA.set_yscale('log')
+    axA.set_xlim(0.0, 8)
+    axA.set_ylim(6e0, 2e4)
+    axA.legend()
+    axA.text(0.04, 0.9, r'\textbf{A}', transform = axA.transAxes)
 
-    fig, ax = plt.subplots(1, 1, figsize=figsize_default_small)
-    ax.plot(t, y, color=color_palette_1sp_tempshift[i-1])
-    ax.plot(t, y2, color=color_palette_1sp_tempshift[i])
-    fig, ax = set_labels(fig, ax, r'Time, $t$ [h]', r'Rate, $\gamma$')
-    ax.set_xlim(0., 8)
-    ax.text(0.04, 0.8, r'\textbf{B}', transform = ax.transAxes)
-    plt.savefig('paper/Figures-pool_model_3pools_resource_tempshift2.pdf', bbox_inches='tight')
-    plt.close(fig)
+    # Panel B: stress rate gamma (solid lines, left axis, lower part) together with the temperature
+    # signal (dashed lines, right axis, upper part). The delta-function shocks away from T_opt = 12 C
+    # are drawn as dashed spikes from T_opt to T_opt + dT_i at the shock times t_i.
+    T_opt = 12.
+    heightB, bottomB, topB = 3.2, 0.75, 0.1
+    figB = plt.figure(figsize=figA.get_size_inches()[0:1].tolist() + [heightB])
+    axB = figB.add_axes([0.2, bottomB/heightB, 0.6, (heightB - bottomB - topB)/heightB])  # final position set below
+    ax2 = axB.twinx()
+    ax2.axhline(T_opt, color=color_palette_1sp_tempshift[0], linestyle='--', linewidth=1.5)
+    for k, shifts in ((1, const5[-1]), (2, const6[-1])):
+        for tsh, dT in shifts:
+            ax2.vlines(tsh, T_opt, T_opt + dT, color=color_palette_1sp_tempshift[k], linestyles='--', linewidth=1.8)
+            ax2.plot(tsh, T_opt + dT, marker='o', markersize=5, color=color_palette_1sp_tempshift[k])
+    ax2.set_ylim(-22., 24.)   # temperature in the upper part of the panel
+    ax2.set_yticks([-20, -10, 0, 10, 20])
+    ax2.set_ylabel(r'$T$ [$^\circ$C]', fontsize=15)
+    ax2.tick_params(labelsize=13)
+    axB.plot(t, y, color=color_palette_1sp_tempshift[i-1])
+    axB.plot(t, y2, color=color_palette_1sp_tempshift[i])
+    figB, axB = set_labels(figB, axB, r'Time, $t$ [h]', r'Rate, $\gamma$')
+    axB.set_xlim(0., 8)
+    axB.set_ylim(-1., 44.)     # gamma in the lower part of the panel
+    axB.set_yticks([0, 10, 20, 30, 40])
+    axB.text(0.04, 0.88, r'\textbf{B}', transform = axB.transAxes)
+    style_handles = [plt.Line2D([], [], color='k', linestyle='-', linewidth=2, label=r'rate $\gamma$'),
+                     plt.Line2D([], [], color='k', linestyle='--', linewidth=1.5, label=r'temperature $T$')]
+    # Legend inside the panel, in the free area above the T_opt line (only the +10 C spike at t = 1 h rises there)
+    axB.legend(handles=style_handles, loc='upper right', ncol=2, frameon=False, fontsize=13, handlelength=2.2)
+
+    # Common horizontal layout (inches): left margin and axes width from the tight layout of A,
+    # right margin = the larger overhang (labels beyond the axes box) of A and B.
+    pad = 0.1
+    def overhangs(fig, ax):
+        fig.canvas.draw()
+        tb = fig.get_tightbbox(fig.canvas.get_renderer())
+        bb = ax.get_window_extent().transformed(fig.dpi_scale_trans.inverted())
+        return bb.x0 - tb.x0, tb.x1 - bb.x1, bb, tb
+    leftA, rightA, bbA, tbA = overhangs(figA, axA)
+    _, rightB, _, _ = overhangs(figB, axB)
+    right = max(rightA, rightB)
+    from matplotlib.transforms import Bbox
+    #figA.savefig('paper/Figures-pool_model_3pools_resource_tempshift1.pdf',  # old name
+    figA.savefig('paper/Figure_3A.pdf',
+                 bbox_inches=Bbox.from_extents(tbA.x0 - pad, tbA.y0 - pad, bbA.x1 + right + pad, tbA.y1 + pad))
+    plt.close(figA)
+
+    pageW = leftA + bbA.width + right + 2*pad
+    figB.set_size_inches(pageW, heightB)
+    axB.set_position([(leftA + pad)/pageW, bottomB/heightB, bbA.width/pageW, (heightB - bottomB - topB)/heightB])
+    ax2.set_position(axB.get_position())
+    #figB.savefig('paper/Figures-pool_model_3pools_resource_tempshift2.pdf')  # old name
+    figB.savefig('paper/Figure_3B.pdf')
+    plt.close(figB)
 
 #################################### Resource competition ################################################3
     x0_gLV = [[10.], [0.], [10.], [0.], [1. - 20./Nt]]
     const_gLV = [.01, 3., .05, 2.5, Nt] # (lambd1, lambd2, alph1, alph2, Nt, )
     data_gLV = generate_insilico_data(pool_model_resource_comp, [np.linspace(0, 10, 100)], [], [[]], x0_gLV,
                                       const=const_gLV, n_traj=1, obs_func=observable_2pool_2species_resource)
-    labels = [r'$N_A=L_A+G_A$', r'$N_B=L_B+G_B$', r'$N_A+N_B$', r'$\tilde R N_t$']
+    labels = [r'$\mathcal{N}_A=L_A+G_A$', r'$\mathcal{N}_B=L_B+G_B$', r'$\mathcal{N}$', r'$\tilde R N_t$']
     color_palette_2sp = [colors_all['N_A'], colors_all['N_B'], colors_all['N'], colors_all['R']]
     lnst = ['solid', 'solid', 'dashed', 'solid']
 
@@ -314,7 +364,8 @@ if __name__ == "__main__":
     ax.set_xlim(0., 8.0)
     ax.set_ylim(-100, 1.05e4)
     ax.legend()
-    plt.savefig('paper/Figures-pool_model_2pools_resource_competition.pdf', bbox_inches='tight')
+    #plt.savefig('paper/Figures-pool_model_2pools_resource_competition.pdf', bbox_inches='tight')  # old name
+    plt.savefig('paper/Figure_4.pdf', bbox_inches='tight')
     plt.close(fig)
 
 ######################## Interspecies competition (Waste/inhibitor production) #############################
@@ -328,8 +379,8 @@ if __name__ == "__main__":
 
     fig, ax = plt.subplots(1, 2, figsize=figsize_default2subpl)
     fig.subplots_adjust(wspace=0.25)
-    labels1 = [r'$N_A=L_A+G_A$', r'$N_B=L_B+G_B$', r'$\tilde R N_t$', r'$\mathcal{T}_B^1$']
-    labels2 = [r'$N_A=L_A+G_A$', r'$N_B=L_B+G_B$', r'$\tilde R N_t$', r'$\mathcal{T}_B^2$']
+    labels1 = [r'$\mathcal{N}_A=L_A+G_A$', r'$\mathcal{N}_B=L_B+G_B$', r'$\tilde R N_t$', r'$\mathcal{T}_B^1$']
+    labels2 = [r'$\mathcal{N}_A=L_A+G_A$', r'$\mathcal{N}_B=L_B+G_B$', r'$\tilde R N_t$', r'$\mathcal{T}_B^2$']
     color_palette_2sp_toxin = [colors_all['N_A'], colors_all['N_B'], colors_all['R'], colors_all['T']]
     for d in data_tox1:
         for i, obs in enumerate(d['obs_mean']):
@@ -362,7 +413,8 @@ if __name__ == "__main__":
     ax.legend()
     fig, ax = set_labels(fig, ax, r'Time, $t$ [h]', r'Bacterial Count [CFU/mL]')
     ax.text(*coord_text, r'\textbf{A}', transform = ax.transAxes)
-    plt.savefig('paper/Figures-pool_model_2pools_toxin1.pdf', bbox_inches='tight')
+    #plt.savefig('paper/Figures-pool_model_2pools_toxin1.pdf', bbox_inches='tight')  # old name
+    plt.savefig('paper/Figure_5A.pdf', bbox_inches='tight')
     plt.close(fig)
 
     fig, ax = plt.subplots(1, 1, figsize=figsize_default)
@@ -376,7 +428,8 @@ if __name__ == "__main__":
     ax.legend()
     fig, ax = set_labels(fig, ax, r'Time, $t$ [h]', r'Bacterial Count [CFU/mL]')
     ax.text(*coord_text, r'\textbf{B}', transform = ax.transAxes)
-    plt.savefig('paper/Figures-pool_model_2pools_toxin2.pdf', bbox_inches='tight')
+    #plt.savefig('paper/Figures-pool_model_2pools_toxin2.pdf', bbox_inches='tight')  # old name
+    plt.savefig('paper/Figure_5B.pdf', bbox_inches='tight')
     plt.close(fig)
 
 ############################# Inhibition ######################################
@@ -397,7 +450,7 @@ if __name__ == "__main__":
             ax[j].plot(d['times'], obs, linewidth=3-i, color=color_palette_2sp_only[i], label=labels[i], linestyle='dashed')
         ax[j].set_xlim(-0.001, 1.)
         ax[j].legend(loc='center right')
-        fig, ax[j] = set_labels(fig, ax[j], r'Time, $t$ [h]', 'Rescaled Bacterial Count')
+        fig, ax[j] = set_labels(fig, ax[j], r'Rescaled time, $\tilde t$', 'Rescaled Bacterial Count')
     ax[0].text(*coord_text, r'\textbf{A}', transform = ax[0].transAxes)#r'(a) $\psi$ = 1')
     ax[1].text(*coord_text, r'\textbf{B}', transform = ax[1].transAxes)#r'(b) $\psi$ = 0.5')
     ax[2].text(*coord_text, r'\textbf{C}', transform = ax[2].transAxes)#r'(c) $\psi$ = 2')
@@ -417,10 +470,11 @@ if __name__ == "__main__":
             ax.plot(d['times'], obs, linewidth=3-i, color=color_palette_2sp_only[i], label=labels[i], linestyle='dashed')
         ax.set_xlim(-0.001, 1.)
         ax.legend(loc='center right')
-        fig, ax = set_labels(fig, ax, r'Time, $t$ [h]', 'Rescaled Bacterial Count')
+        fig, ax = set_labels(fig, ax, r'Rescaled time, $\tilde t$', 'Rescaled Bacterial Count')
         ax.text(*coord_text, text[j], transform = ax.transAxes)
         ax.set_ylim(0.1, y_max_lim[j])
-        plt.savefig(f'paper/Figures-pool_model_1pool_inhib{j+1}.pdf', bbox_inches='tight')
+        #plt.savefig(f'paper/Figures-pool_model_1pool_inhib{j+1}.pdf', bbox_inches='tight')  # old name
+        plt.savefig(f'paper/Figure_6{"ABC"[j]}.pdf', bbox_inches='tight')
         plt.close(fig)
 
 
@@ -445,7 +499,7 @@ if __name__ == "__main__":
             for i, obs in enumerate(d['obs_mean']):
                 ax[k].plot(d['times'], obs, color=color_palette_2sp_coop[i], label=labels[i], linestyle=lnst[i],
                            linewidth=lwdth[i])
-        fig, ax[k] = set_labels(fig, ax[k], r'Time, $t$ [h]', 'Rescaled Bacterial Count')
+        fig, ax[k] = set_labels(fig, ax[k], r'Rescaled time, $\tilde t$', 'Rescaled Bacterial Count')
         ax[k].set_xlim(-0.001, 10.5)
     ax[0].set_ylim(0.0, 1.47)
     ax[1].set_ylim(0.0, 1.22)
@@ -468,13 +522,14 @@ if __name__ == "__main__":
             for i, obs in enumerate(d['obs_mean']):
                 ax.plot(d['times'], obs, color=color_palette_2sp_coop[i], label=labels[i], linestyle=lnst[i],
                            linewidth=lwdth[i])
-        fig, ax = set_labels(fig, ax, r'Time, $t$ [h]', 'Rescaled Bacterial Count')
+        fig, ax = set_labels(fig, ax, r'Rescaled time, $\tilde t$', 'Rescaled Bacterial Count')
         ax.set_xlim(-0.001, 10.5)
         ax.set_ylim(0.0, ymax_lim[k])
         ax.text(*coord_text, text[k], transform = ax.transAxes)
         legend_box = [0.317, 0.3]
         ax.legend(bbox_to_anchor=legend_box, bbox_transform=fig.transFigure)
         #ax.legend(loc='center left')#ncol=2, loc='lower right')
-        plt.savefig(f'paper/Figures-pool_model_2sp_1pool_coop{k+1}.pdf', bbox_inches='tight')
+        #plt.savefig(f'paper/Figures-pool_model_2sp_1pool_coop{k+1}.pdf', bbox_inches='tight')  # old name
+        plt.savefig(f'paper/Figure_6{"DEF"[k]}.pdf', bbox_inches='tight')
         plt.close(fig)
 
