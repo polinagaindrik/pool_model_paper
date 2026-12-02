@@ -2,6 +2,7 @@ import os
 import sys
 
 sys.path.append(os.getcwd())
+sys.path.append(f"{os.getcwd()}/pool_paper_plotting_code")
 from pool_paper_casestudy import code_core as fm
 from pool_paper_casestudy.code_core.mdl import ode_model_coculture_wopH_MM
 from pool_paper_casestudy.code_core.plotting import plot_cases_separately
@@ -20,18 +21,21 @@ if __name__ == "__main__":
     n_cl = 4
     model = ode_model_coculture_wopH_MM
     names = ['Ls23K', 'LsCTC494', 'Lm', 'Ls23K-Lm', 'LsCTC494-Lm']
-    path = 'pool_paper_casestudy/out/wo_pH/'
-    path2 = 'pool_paper_casestudy/out/wo_pH/'
+    path = 'pool_paper_plotting_code/pool_paper_casestudy/out/wo_pH/'
+    path2 = 'pool_paper_plotting_code/pool_paper_casestudy/out/wo_pH/'
     dfs_saved = pd.read_pickle(path2+'dataframe_poolpaper_all.pkl')
 
     # Monoculture experiments results:
-    param_opt = fm.output.read_from_json('Result_calibration_mono_MM_wopH_local.json', dir=path2)["param_ode"]
+    #param_opt = fm.output.read_from_json('Result_calibration_mono_MM_wopH_local.json', dir=path2)["param_ode"]  # old name
+    param_opt = fm.output.read_from_json('Result_calibration_mono_MM_wopH_finallocal.json', dir=path2)["param_ode"]
     plot_cases_separately(param_opt, dfs_saved, model, path=path2, add_name='_localopt_mono', exp_indexes=[0, 1, 2])
 
     # 3 exps (Lm+Ls23K) results:
-    param_opt = fm.output.read_from_json('Result_calibration_3exps_monoco_MM_wopH_local.json', dir=path2)["param_ode"]
+    #param_opt = fm.output.read_from_json('Result_calibration_3exps_monoco_MM_wopH_local.json', dir=path2)["param_ode"]  # old name
+    param_opt = fm.output.read_from_json('Result_calibration_3exps_monoco_MM_wopH_finallocal.json', dir=path2)["param_ode"]
     plot_cases_separately(param_opt, dfs_saved, model, path=path2, add_name='_localopt_monoco_3exps', exp_indexes=[0, 2, 3])
 
     # All 5 exps together 
-    param_opt = fm.output.read_from_json('Result_calibration_5exps_MM_wopH_local.json', dir=path2)["param_ode"]
+    #param_opt = fm.output.read_from_json('Result_calibration_5exps_MM_wopH_local.json', dir=path2)["param_ode"]  # old name
+    param_opt = fm.output.read_from_json('Result_calibration_5exps_MM_wopH_finallocal.json', dir=path2)["param_ode"]
     plot_cases_separately(param_opt, dfs_saved, model, path=path2, add_name='_localopt_co_5exps')

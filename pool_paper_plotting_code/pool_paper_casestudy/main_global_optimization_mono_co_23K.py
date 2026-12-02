@@ -2,6 +2,7 @@ import os
 import sys
 
 sys.path.append(os.getcwd())
+sys.path.append(f"{os.getcwd()}/pool_paper_plotting_code")
 from pool_paper_casestudy import code_core as fm
 from pool_paper_casestudy.code_core.mdl import cost, ode_model_coculture_withpH_MM
 from pool_paper_casestudy.code_core.pest import calculate_model_params
@@ -58,12 +59,13 @@ def data_calibration_poolpaper(dfs, path="", add_name="", n_cl=4):
     x0 = param_opt[:n_cl*len(exps_calibr)]
     param_ode = param_opt[n_cl*len(exps_calibr):]
     param_opt_final = np.concatenate([x0[:n_cl], np.zeros((n_cl)), x0[n_cl:n_cl*len(exps_calibr)],  np.zeros((n_cl)), param_ode])
-    fm.output.json_dump({"param_ode": param_opt_final.astype(list)}, "Result_calibration.json", dir=path)
+    #fm.output.json_dump({"param_ode": param_opt_final.astype(list)}, "Result_calibration.json", dir=path)  # old name
+    fm.output.json_dump({"param_ode": param_opt_final.astype(list)}, f"Result_calibration{add_name}_1stepglobal.json", dir=path)
     return param_opt, calibr_setup
 
 
 if __name__ == "__main__":
-    path_new = "pool_paper_casestudy/out/with_pH/"
+    path_new = "pool_paper_plotting_code/pool_paper_casestudy/out/with_pH/"
     workers = -1
     n_cl = 4
     model = ode_model_coculture_withpH_MM

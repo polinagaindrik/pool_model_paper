@@ -2,6 +2,7 @@ import os
 import sys
 
 sys.path.append(os.getcwd())
+sys.path.append(f"{os.getcwd()}/pool_paper_plotting_code")
 from pool_paper_casestudy import code_core as fm
 from pool_paper_casestudy.code_core.mdl import cost, ode_model_coculture_withpH_MM
 from pool_paper_casestudy.code_core.pest import calculate_model_params
@@ -11,7 +12,8 @@ import numpy as np
 import pandas as pd
 
 
-def data_calibration_poolpaper_sequen(dfs, path=""):
+#def data_calibration_poolpaper_sequen(dfs, path=""):  # old signature (did not accept n_cl, add_name passed in the call below)
+def data_calibration_poolpaper_sequen(dfs, path="", n_cl=4, add_name=""):
     n_cl = 4
     model = ode_model_coculture_withpH_MM
     dicts_param = {}
@@ -113,7 +115,8 @@ def data_calibration_poolpaper_sequen(dfs, path=""):
                 dicts_param[2]['pH_min'], dicts_param[2]['pH_opt'], dicts_param[2]['pH_max']] + [0., 1., 1.] + [dicts_param[j]['N_t'] for j in range (3)] + [0.] + [kappa for j in range (3) for kappa in dicts_param[j]['kappas_LA']])
     x0_vals_final = np.array([x0_vals[i] for i in range (3)] + [[0. for _ in range (4)] for _ in range (2)]).flatten()
     param_final = np.concatenate((x0_vals_final, param_ode_final))
-    fm.output.json_dump({"param_ode": param_final.astype(list)}, "Result_calibration.json", dir=path)
+    #fm.output.json_dump({"param_ode": param_final.astype(list)}, "Result_calibration.json", dir=path)  # old name
+    fm.output.json_dump({"param_ode": param_final.astype(list)}, f"Result_calibration{add_name}_1stepglobal.json", dir=path)
     return param_final, calibr_setup
 
 
@@ -129,7 +132,7 @@ def get_extract_params_from_mono_exp(param_ode, i):
 
 
 if __name__ == "__main__":
-    path_new = "pool_paper_casestudy/out/with_pH/"
+    path_new = "pool_paper_plotting_code/pool_paper_casestudy/out/with_pH/"
     workers = -1
     n_cl = 4
     model = ode_model_coculture_withpH_MM

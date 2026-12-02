@@ -2,6 +2,7 @@ import os
 import sys
 
 sys.path.append(os.getcwd())
+sys.path.append(f"{os.getcwd()}/pool_paper_plotting_code")
 import numpy as np
 import pandas as pd
 
@@ -20,8 +21,9 @@ if __name__ == "__main__":
     n_cl = 4
 
     # ---- pH-independent model (wo_pH) ----
-    path_nopH = "pool_paper_casestudy/out/wo_pH/"
-    NOPH_JSON = "Result_calibration_5exps_MM_wopH_local.json"
+    path_nopH = "pool_paper_plotting_code/pool_paper_casestudy/out/wo_pH/"
+    #NOPH_JSON = "Result_calibration_5exps_MM_wopH_local.json"  # old name
+    NOPH_JSON = "Result_calibration_5exps_MM_wopH_finallocal.json"
 
     dfs_nopH = pd.read_pickle(path_nopH + "dataframe_poolpaper_all.pkl")
     exps_nopH = sorted(list(set([s.split("_")[0] for s in dfs_nopH.columns])))
@@ -53,8 +55,9 @@ if __name__ == "__main__":
     }
 
     #  pH-dependent model 
-    path_pH = 'pool_paper_casestudy/out/with_pH/'
-    PH_JSON = "Result_calibration_5exps_MM_withpH_local.json"
+    path_pH = 'pool_paper_plotting_code/pool_paper_casestudy/out/with_pH/'
+    #PH_JSON = "Result_calibration_5exps_MM_withpH_local.json"  # old name
+    PH_JSON = "Result_calibration_5exps_MM_withpH_finallocal.json"
     PH_MODEL_FUNC = ode_model_coculture_withpH_MM 
 
     dfs_pH = pd.read_pickle(path_pH + "dataframe_poolpaper_all.pkl")

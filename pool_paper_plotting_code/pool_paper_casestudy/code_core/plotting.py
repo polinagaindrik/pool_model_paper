@@ -6,6 +6,25 @@ from . import dtf
 from . import mdl
 
 
+# Figure file names used in main_revision.tex. Figures not listed here keep their old name.
+TEX_FIGURE_NAMES = {
+    'Figures-pool_model_real_data_exp_Ls23K_localopt_mono.pdf': 'Figure_7A.pdf',
+    'Figures-pool_model_real_data_exp_LsCTC494_localopt_mono.pdf': 'Figure_7B.pdf',
+    'Figures-pool_model_real_data_exp_LmCTC1034_localopt_mono.pdf': 'Figure_7C.pdf',
+    'Figures-pool_model_real_data_exp_Ls23K_localopt_monoco_3exps.pdf': 'Figure_8A.pdf',
+    'Figures-pool_model_real_data_exp_LmCTC1034_localopt_monoco_3exps.pdf': 'Figure_8B.pdf',
+    'Figures-pool_model_real_data_exp_Ls23K-LmCTC1034_localopt_monoco_3exps.pdf': 'Figure_8C.pdf',
+    'Figures-pool_model_real_data_exp_Ls23K_localopt_co_5exps.pdf': 'Figure_9A.pdf',
+    'Figures-pool_model_real_data_exp_LsCTC494_localopt_co_5exps.pdf': 'Figure_9B.pdf',
+    'Figures-pool_model_real_data_exp_LmCTC1034_localopt_co_5exps.pdf': 'Figure_9C.pdf',
+    'Figures-pool_model_real_data_exp_Ls23K-LmCTC1034_localopt_co_5exps.pdf': 'Figure_9D.pdf',
+    'Figures-pool_model_real_data_exp_LsCTC494-LmCTC1034_localopt_co_5exps.pdf': 'Figure_9E.pdf',
+    'Figures-pool_model_real_data_BAC_LsCTC494-LmCTC1034_localopt_co_5exps.pdf': 'Figure_9F.pdf',
+}
+
+def tex_figure_name(old_name):
+    return TEX_FIGURE_NAMES.get(old_name, old_name)
+
 def plot_cost_function(df_optim, path='', add_name=''):
     """Plot the optimization-history cost curve (`iteration` vs `cost`, log-y)."""
     fig, ax = plt.subplots()
@@ -219,7 +238,8 @@ def plot_cases_separately(param_opt, dfs, model, path='', add_name='', exp_index
         else:
             legend_box = [1.0, 0.2]
         plt.legend(loc='center right', bbox_to_anchor=legend_box, handles=legend_elements, ncol=1, fontsize=15, handlelength=2.8)
-        plt.savefig(path + f"Figures-pool_model_real_data_exp_{names[i]}"+add_name+".pdf", bbox_inches="tight")
+        #plt.savefig(path + f"Figures-pool_model_real_data_exp_{names[i]}"+add_name+".pdf", bbox_inches="tight")  # old name
+        plt.savefig(path + tex_figure_name(f"Figures-pool_model_real_data_exp_{names[i]}"+add_name+".pdf"), bbox_inches="tight")
         plt.close(fig)
 
         fig, ax = plt.subplots()
@@ -234,5 +254,6 @@ def plot_cases_separately(param_opt, dfs, model, path='', add_name='', exp_index
         legend_box = [0.5, 0.4]
         plt.legend(handles=legend_elements, bbox_to_anchor=legend_box, bbox_transform=fig.transFigure, fontsize=15, handlelength=2.8)
         ax.text(*coord_text, r'\textbf{F}', transform = ax.transAxes)
-        plt.savefig(path + f"Figures-pool_model_real_data_BAC_{names[i]}"+add_name+".pdf", bbox_inches="tight")
+        #plt.savefig(path + f"Figures-pool_model_real_data_BAC_{names[i]}"+add_name+".pdf", bbox_inches="tight")  # old name
+        plt.savefig(path + tex_figure_name(f"Figures-pool_model_real_data_BAC_{names[i]}"+add_name+".pdf"), bbox_inches="tight")
         plt.close(fig)

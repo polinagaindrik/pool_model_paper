@@ -2,6 +2,7 @@ import os
 import sys
 
 sys.path.append(os.getcwd())
+sys.path.append(f"{os.getcwd()}/pool_paper_plotting_code")
 
 import numpy as np
 import pandas as pd
@@ -46,11 +47,12 @@ if __name__ == "__main__":
     # and obtained param_opt in your run of do_local_optim.py /
     # case_study_poolpaper2.py.
     # --------------------------------------------------------------
-    path2 = "pool_paper_casestudy/out/wo_pH/"
+    path2 = "pool_paper_plotting_code/pool_paper_casestudy/out/wo_pH/"
     n_cl = 4
     add_name = '_MM_wopH'
 
-    result = fm.output.read_from_json(f"Result_calibration_5exps{add_name}_local.json", dir=path2)
+    #result = fm.output.read_from_json(f"Result_calibration_5exps{add_name}_local.json", dir=path2)  # old name
+    result = fm.output.read_from_json(f"Result_calibration_5exps{add_name}_finallocal.json", dir=path2)
     param_opt = np.array(result["param_ode"])
     dfs = pd.read_pickle(path2+f'dataframe_poolpaper_all.pkl')
     exps = sorted(list(set([s.split("_")[0] for s in dfs.columns])))
