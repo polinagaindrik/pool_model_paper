@@ -1,0 +1,28 @@
+# Python dependencies of the plotting and case-study code (pool_paper_plotting_code/, scripts/).
+# Exact versions verified to reproduce the paper results (Table S1, Table S2, Fig. 9) with Python 3.11.9.
+# Install with: pip install -r requirements.txt
+#
+# Notes:
+# - The saved dataframes (pool_paper_plotting_code/pool_paper_casestudy/out/*/dataframe_poolpaper_all.pkl)
+#   can only be read with pandas >= 3.
+# - code_core/output.py uses the pydantic v1 API (pydantic.json), so pydantic must be < 2.
+# - matplotlib is used with usetex=True, so a LaTeX installation is required for the figures.
+# - The ABM package cr_pool (Figs. 10-12, S3) is built from this repository with maturin (see pyproject.toml).
+contourpy==1.3.3
+cycler==0.12.1
+et_xmlfile==2.0.0
+fonttools==4.69.1
+kiwisolver==1.5.1
+matplotlib==3.11.2
+numpy==2.4.6
+openpyxl==3.1.5
+packaging==26.4
+pandas==3.1.2
+pillow==13.0.0
+pydantic==1.10.27
+pyparsing==3.3.3
+python-dateutil==4.0.0
+scipy==1.17.1
+typing_extensions==4.16.0
+tzdata==2026.6
+tqdm  # only needed for the ABM scripts (scripts/)
