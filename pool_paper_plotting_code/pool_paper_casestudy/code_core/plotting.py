@@ -224,7 +224,8 @@ def plot_cases_separately(param_opt, dfs, model, path='', add_name='', exp_index
         ax.set_yscale('log')
         fig, ax = set_labels(fig, ax, r'Time, $t$ [h]', r'Bacterial Count [CFU/mL]')
         #fig, ax2 = set_labels(fig, ax2, r'Time, $t$ [h]', r'pH; Lactic Acid [g/L]')
-        fig, ax2 = set_labels(fig, ax2, r'Time, $t$ [h]', r'Lactic Acid [g/L]')
+        #fig, ax2 = set_labels(fig, ax2, r'Time, $t$ [h]', r'Lactic Acid [g/L]')  # old unit notation
+        fig, ax2 = set_labels(fig, ax2, r'Time, $t$ [h]', r'Lactic Acid [mg/mL]')
         ax2.set_ylim(-0.5, 6.5)
         legend_elements = [
             Line2D([0], [0], color=clrs_exp[j], label=lbls_exp[j], marker=mrkrs_exp[j], linestyle=lst_exp[j])

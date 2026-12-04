@@ -14,8 +14,13 @@ optimization_history = []
 
 
 def cost_arithmetic_mean(J_vect):
-    """Aggregate a list of residual arrays into a single scalar cost (mean of means)."""
-    return np.nanmean([np.nanmean(Ji) for Ji in J_vect])
+    """Aggregate a list of residual arrays into a single scalar cost (sum of means)."""
+    # old: mean of means -- with J_vect = [residuals, penalty] this halves the cost (RSS/(2n) instead of RSS/n)
+    #return np.nanmean([np.nanmean(Ji) for Ji in J_vect])
+    means = [np.nanmean(Ji) for Ji in J_vect]
+    if np.all(np.isnan(means)):  # nansum would return 0 here (looks like a perfect fit)
+        return np.nan
+    return np.nansum(means)
 
 
 def _callback_ll(intermediate_result):

@@ -355,6 +355,8 @@ if __name__ == "__main__":
 
     # The value printed as "Auto-estimated scale: ... scale=X" during
     # your original profile-likelihood run (see estimate_profile_scale()).
+    # NOTE: matches the existing profile CSVs, computed with the old mean-of-means cost (cost = RSS/(2n)).
+    # For profiles recomputed with the new sum-of-means cost (cost = RSS/n), use SCALE = 0.000426268.
     SCALE = 0.000213134
 
     MAKE_GRID_PLOT = True
